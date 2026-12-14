@@ -1,0 +1,435 @@
+:root {
+  --gold: #ffb347;
+  --gold-deep: #e07a1f;
+  --ink: #fff8ea;
+  --glass: #e7f7f8;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Outfit", "Trebuchet MS", sans-serif;
+  color: var(--ink);
+  background: #14082e url("../Assets/Resources/Art/bg_gradient.png") center / cover no-repeat fixed;
+}
+
+button {
+  font: inherit;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 16px 28px;
+}
+
+.machine {
+  position: relative;
+  width: min(880px, 96vw, calc((100vh - 250px) * 816 / 624));
+  aspect-ratio: 816 / 624;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.45));
+}
+
+.cabinet,
+.lever-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.lever-art {
+  z-index: 4;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lever-art.is-pulled {
+  transform: translateY(8%);
+  transition-duration: 0.1s;
+}
+
+.reel {
+  position: absolute;
+  top: 41.8269%;
+  width: 13.2353%;
+  height: 28.8462%;
+  overflow: hidden;
+  z-index: 2;
+  background: linear-gradient(#f4ffff, var(--glass) 55%, #c9dde4);
+}
+
+.reel[data-reel="0"] { left: 28.0637%; }
+.reel[data-reel="1"] { left: 43.9951%; }
+.reel[data-reel="2"] { left: 59.9265%; }
+
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    transparent 60%,
+    rgba(90, 120, 150, 0.18) 100%
+  );
+}
+
+.strip {
+  will-change: transform;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell img {
+  height: 86%;
+  width: auto;
+  max-width: 92%;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.cell.is-hit img {
+  animation: pop 0.42s ease-in-out 3;
+  filter: drop-shadow(0 0 6px #ffe08a);
+}
+
+.pay-notch {
+  position: absolute;
+  z-index: 3;
+  top: 54.6%;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.4));
+}
+
+.pay-notch.left {
+  left: 25.6%;
+  border-left: 10px solid var(--gold);
+}
+
+.pay-notch.right {
+  left: 73.4%;
+  border-right: 10px solid var(--gold);
+}
+
+.hud {
+  position: absolute;
+  z-index: 3;
+  left: 24%;
+  top: 79%;
+  width: 52%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud span,
+.plaque-label,
+.control span,
+.fine {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d7def8;
+}
+
+.hud strong,
+#status {
+  font-family: "Lilita One", "Arial Black", Impact, sans-serif;
+  font-weight: 400;
+}
+
+.hud strong {
+  display: inline-block;
+  margin-top: 2px;
+  min-width: 3ch;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(12, 4, 48, 0.55);
+  color: var(--gold);
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: 0.04em;
+}
+
+#status {
+  position: absolute;
+  z-index: 3;
+  left: 26%;
+  top: 72.2%;
+  width: 48%;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(13px, 1.6vw, 18px);
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 2px 0 #1a1460, 0 0 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+#free {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 16%;
+  margin: 0;
+  text-align: center;
+  font-family: "Lilita One", Impact, sans-serif;
+  letter-spacing: 0.08em;
+  color: #ffe27a;
+  text-shadow: 0 2px 0 #4a1d00;
+  pointer-events: none;
+}
+
+.lever-hit {
+  position: absolute;
+  z-index: 5;
+  left: 82.4%;
+  top: 47.4%;
+  width: 11.4%;
+  height: 43%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lever-hit:disabled {
+  cursor: default;
+}
+
+.machine.is-spinning {
+  animation: hum 0.12s linear infinite;
+}
+
+.machine.is-jackpot .cabinet {
+  animation: glow 0.35s ease-in-out infinite alternate;
+}
+
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.icon-btn {
+  width: 74px;
+  height: 74px;
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 400%;
+  background-position: center 0;
+  cursor: pointer;
+}
+
+.icon-btn:hover { background-position: center 33.3333%; }
+.icon-btn:active { background-position: center 66.6667%; }
+.icon-btn:disabled {
+  background-position: center 100%;
+  cursor: default;
+}
+
+#bet-down { background-image: url("../Assets/Resources/Art/slot_machine_buttons-03.png"); }
+#bet-up { background-image: url("../Assets/Resources/Art/slot_machine_buttons-04.png"); }
+#sound { background-image: url("../Assets/Resources/Art/slot_machine_buttons-02.png"); }
+#sound.is-muted { background-position: center 100%; }
+
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.plaque {
+  width: min(640px, 94vw);
+  aspect-ratio: 658 / 277;
+  background: url("../Assets/Resources/Art/slot_machine_Middle_box.png") center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 7% 8% 6%;
+}
+
+.plaque-label {
+  text-align: center;
+  color: #ffe7bf;
+}
+
+.pays {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pays li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #fff;
+  font-size: clamp(12px, 1.6vw, 15px);
+}
+
+.pays img {
+  width: clamp(28px, 5vw, 42px);
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.pays strong {
+  font-family: "Lilita One", Impact, sans-serif;
+  font-weight: 400;
+  color: var(--gold);
+}
+
+.fine {
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.08em;
+  color: #c9d0ee;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 2, 24, 0.62);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: min(720px, 94vw);
+  aspect-ratio: 1730 / 873;
+  background: url("../Assets/Resources/Art/popup.png") center / 100% 100% no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8% 12% 7%;
+  text-align: center;
+}
+
+.modal-card p {
+  margin: 0;
+}
+
+#modal-kicker {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 13px;
+  color: #d5dcff;
+}
+
+#modal-title {
+  margin: 0;
+  font-family: "Lilita One", Impact, sans-serif;
+  font-size: clamp(32px, 5vw, 54px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-shadow: 0 3px 0 #6a2a00;
+}
+
+#modal-detail {
+  font-size: clamp(16px, 2vw, 20px);
+  color: #fff;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.choice {
+  --scale: 0.42;
+  width: calc(371px * var(--scale));
+  height: calc(142px * var(--scale));
+  overflow: hidden;
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.choice img {
+  position: absolute;
+  max-width: none;
+  width: calc(990px * var(--scale));
+  height: calc(690px * var(--scale));
+  pointer-events: none;
+}
+
+#modal-yes img { left: calc(-70px * var(--scale)); }
+#modal-no img { left: calc(-548px * var(--scale)); }
+.choice img { top: calc(-83px * var(--scale)); }
+.choice:hover img { top: calc(-274px * var(--scale)); }
+.choice:active img { top: calc(-465px * var(--scale)); }
+
+@keyframes pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+@keyframes hum {
+  50% { transform: translateY(0.6px); }
+}
+
+@keyframes glow {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.25) saturate(1.2); }
+}
+
+@media (max-width: 640px) {
+  .icon-btn {
+    width: 60px;
+    height: 60px;
+  }
+
+  .pay-notch { display: none; }
+
+  .hud span { font-size: 9px; }
+}
